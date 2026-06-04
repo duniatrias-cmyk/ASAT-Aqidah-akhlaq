@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kuis Akidah Akhlak – ASAT MI Jilid 1B</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: linear-gradient(135deg, #f9a8d4 0%, #c084fc 30%, #818cf8 60%, #38bdf8 100%);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.card {
+  background: #fff;
+  border-radius: 24px;
+  padding: 28px 24px;
+  max-width: 680px;
+  width: 100%;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.18);
+}
+
+/* ── START SCREEN ── */
+#startScreen { text-align: center; }
+.star-row { font-size: 32px; margin-bottom: 10px; }
+#startScreen h1 { font-size: 1.8rem; color: #7c3aed; margin-bottom: 6px; }
+#startScreen p { color: #555; font-size: 1rem; margin-bottom: 6px; }
+.info-chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 14px 0 20px; }
+.chip { background: #f3e8ff; color: #7c3aed; border-radius: 99px; padding: 6px 14px; font-size: 0.85rem; font-weight: 600; }
+.btn-start {
+  background: linear-gradient(135deg, #a855f7, #6366f1);
+  color: white; border: none; border-radius: 99px;
+  padding: 14px 40px; font-size: 1.1rem; font-weight: 700;
+  cursor: pointer; transition: transform 0.15s, box-shadow 0.15s;
+  box-shadow: 0 4px 16px rgba(99,102,241,0.4);
+}
+.btn-start:hover { transform: scale(1.05); box-shadow: 0 6px 20px rgba(99,102,241,0.5); }
+
+/* ── PROGRESS BAR ── */
+.progress-wrap { margin-bottom: 18px; }
+.progress-label { display: flex; justify-content: space-between; font-size: 0.8rem; color: #888; margin-bottom: 6px; }
+.progress-bar { background: #e5e7eb; border-radius: 99px; height: 10px; overflow: hidden; }
+.progress-fill { height: 10px; border-radius: 99px; background: linear-gradient(90deg, #a855f7, #38bdf8); transition: width 0.4s; }
+
+/* ── SECTION BADGE ── */
+.section-badge {
+  display: inline-block; border-radius: 99px; padding: 4px 14px;
+  font-size: 0.78rem; font-weight: 700; letter-spacing: 0.5px;
+  margin-bottom: 10px;
+}
+.badge-A { background: #fef9c3; color: #b45309; }
+.badge-B { background: #dcfce7; color: #166534; }
+.badge-C { background: #fee2e2; color: #991b1b; }
+.badge-AKMI { background: #dbeafe; color: #1d4ed8; }
+
+/* ── QUESTION ── */
+.q-number { font-size: 0.85rem; color: #a1a1aa; margin-bottom: 4px; }
+.bacaan {
+  background: #f8fafc; border-left: 4px solid #818cf8;
+  border-radius: 8px; padding: 14px; font-size: 0.9rem;
+  color: #374151; line-height: 1.6; margin-bottom: 14px;
+}
+.q-text {
+  font-size: 1.05rem; color: #1f2937; line-height: 1.6;
+  margin-bottom: 16px; font-weight: 500;
+}
+
+/* ── MC OPTIONS ── */
+.options { display: flex; flex-direction: column; gap: 10px; }
+.opt-btn {
+  border: 2.5px solid #e5e7eb; border-radius: 14px;
+  padding: 12px 16px; font-size: 1rem; cursor: pointer;
+  text-align: left; background: #fff; transition: all 0.15s;
+  display: flex; align-items: center; gap: 10px;
+}
+.opt-btn:hover:not(:disabled) { background: #f5f3ff; border-color: #a855f7; }
+.opt-icon {
+  width: 28px; height: 28px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 0.85rem; flex-shrink: 0;
+}
+.opt-A { background: #fef9c3; color: #b45309; }
+.opt-B { background: #dcfce7; color: #166534; }
+.opt-C { background: #dbeafe; color: #1d4ed8; }
+.opt-btn.selected { border-color: #7c3aed; background: #f5f3ff; }
+.opt-btn.correct { border-color: #16a34a; background: #dcfce7 !important; }
+.opt-btn.wrong   { border-color: #dc2626; background: #fee2e2 !important; }
+
+/* ── ISIAN INPUT ── */
+.isian-wrap { display: flex; flex-direction: column; gap: 10px; }
+.isian-field {
+  border: 2.5px solid #e5e7eb; border-radius: 12px;
+  padding: 10px 14px; font-size: 1rem; outline: none; transition: border-color 0.15s;
+}
+.isian-field:focus { border-color: #a855f7; }
+.isian-field.correct { border-color: #16a34a; background: #f0fdf4; }
+.isian-field.wrong   { border-color: #dc2626; background: #fef2f2; }
+.isian-hint { font-size: 0.82rem; color: #6b7280; margin-top: 2px; }
+.isian-hint.show-answer { color: #16a34a; font-weight: 600; }
+
+/* ── ESSAY ── */
+.essay-area {
+  border: 2.5px solid #e5e7eb; border-radius: 12px;
+  padding: 12px 14px; font-size: 0.95rem; font-family: inherit;
+  width: 100%; resize: vertical; min-height: 90px; outline: none; transition: border-color 0.15s;
+}
+.essay-area:focus { border-color: #38bdf8; }
+.essay-note { font-size: 0.8rem; color: #9ca3af; margin-top: 6px; font-style: italic; }
+
+/* ── CHECKBOX (AKMI Q3) ── */
+.checkbox-opts { display: flex; flex-direction: column; gap: 10px; }
+.cb-label {
+  display: flex; align-items: center; gap: 10px;
+  border: 2.5px solid #e5e7eb; border-radius: 12px;
+  padding: 11px 14px; font-size: 0.97rem; cursor: pointer; transition: all 0.15s;
+}
+.cb-label:hover { background: #eff6ff; border-color: #818cf8; }
+.cb-label input { width: 18px; height: 18px; accent-color: #6366f1; cursor: pointer; }
+.cb-label.correct { border-color: #16a34a; background: #dcfce7; }
+.cb-label.wrong   { border-color: #dc2626; background: #fee2e2; }
+
+/* ── FEEDBACK ── */
+.feedback {
+  margin-top: 14px; padding: 10px 14px; border-radius: 10px;
+  font-size: 0.92rem; font-weight: 600; display: none;
+}
+.feedback.benar { background: #dcfce7; color: #166534; display: block; }
+.feedback.salah { background: #fee2e2; color: #991b1b; display: block; }
+
+/* ── NAV BUTTONS ── */
+.nav-row { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+.btn-check {
+  background: linear-gradient(135deg, #f59e0b, #f97316);
+  color: white; border: none; border-radius: 99px;
+  padding: 11px 28px; font-size: 0.95rem; font-weight: 700;
+  cursor: pointer; transition: transform 0.15s;
+  box-shadow: 0 3px 12px rgba(249,115,22,0.35);
+}
+.btn-check:hover { transform: scale(1.04); }
+.btn-next {
+  background: linear-gradient(135deg, #a855f7, #6366f1);
+  color: white; border: none; border-radius: 99px;
+  padding: 11px 28px; font-size: 0.95rem; font-weight: 700;
+  cursor: pointer; transition: transform 0.15s; display: none;
+  box-shadow: 0 3px 12px rgba(99,102,241,0.35);
+}
+.btn-next:hover { transform: scale(1.04); }
+.btn-next.visible { display: inline-block; }
+.btn-skip {
+  background: #f3f4f6; color: #6b7280; border: none; border-radius: 99px;
+  padding: 11px 22px; font-size: 0.95rem; cursor: pointer; transition: transform 0.15s;
+}
+.btn-skip:hover { background: #e5e7eb; }
+
+/* ── RESULT SCREEN ── */
+#resultScreen { text-align: center; display: none; }
+.result-emoji { font-size: 64px; margin-bottom: 10px; }
+#resultScreen h2 { font-size: 1.6rem; color: #7c3aed; margin-bottom: 8px; }
+.score-circle {
+  width: 140px; height: 140px; border-radius: 50%;
+  background: linear-gradient(135deg, #a855f7, #38bdf8);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  margin: 16px auto; color: white; box-shadow: 0 8px 24px rgba(168,85,247,0.4);
+}
+.score-num { font-size: 2.4rem; font-weight: 800; line-height: 1; }
+.score-label { font-size: 0.75rem; opacity: 0.85; }
+.score-breakdown { text-align: left; background: #f9fafb; border-radius: 14px; padding: 16px; margin: 16px 0; }
+.score-breakdown h3 { font-size: 0.95rem; color: #374151; margin-bottom: 10px; }
+.breakdown-row { display: flex; justify-content: space-between; font-size: 0.88rem; padding: 5px 0; border-bottom: 1px solid #e5e7eb; }
+.breakdown-row:last-child { border-bottom: none; }
+.breakdown-row span:last-child { font-weight: 700; color: #7c3aed; }
+.btn-restart {
+  background: linear-gradient(135deg, #a855f7, #6366f1);
+  color: white; border: none; border-radius: 99px;
+  padding: 13px 36px; font-size: 1rem; font-weight: 700;
+  cursor: pointer; margin-top: 8px; transition: transform 0.15s;
+  box-shadow: 0 4px 16px rgba(99,102,241,0.4);
+}
+.btn-restart:hover { transform: scale(1.04); }
+
+/* ── CONFETTI ── */
+.confetti-piece {
+  position: fixed; width: 10px; height: 10px; border-radius: 2px;
+  animation: confetti-fall 3s ease-in forwards; pointer-events: none; z-index: 999;
+}
+@keyframes confetti-fall {
+  0%   { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+}
+</style>
+</head>
+<body>
+<div class="card">
+
+  <!-- ═══ START SCREEN ═══ -->
+  <div id="startScreen">
+    <div class="star-row">⭐ 📖 ⭐</div>
+    <h1>Kuis Akidah Akhlak</h1>
+    <p style="color:#7c3aed;font-weight:600;">Asesmen Sumatif – MI Jilid 1B</p>
+    <p style="margin-top:8px;">Kerjakan semua soal dengan teliti dan jujur ya! 😊</p>
+    <div class="info-chips">
+      <span class="chip">📝 Bagian A: 25 Soal Pilihan Ganda</span>
+      <span class="chip">✏️ Bagian B: 10 Soal Isian</span>
+      <span class="chip">📋 Bagian C: 5 Soal Uraian</span>
+      <span class="chip">🌟 Tipe AKMI: 4 Soal</span>
+    </div>
+    <button class="btn-start" onclick="startQuiz()">Mulai Kuis! 🚀</button>
+  </div>
+
+  <!-- ═══ QUIZ SCREEN ═══ -->
+  <div id="quizScreen" style="display:none;">
+    <div class="progress-wrap">
+      <div class="progress-label">
+        <span id="progressText">Soal 1 dari 44</span>
+        <span id="progressPct">0%</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+    </div>
+    <div id="questionArea"></div>
+    <div class="nav-row">
+      <button class="btn-skip" id="btnSkip" onclick="skipQuestion()">Lewati</button>
+      <button class="btn-check" id="btnCheck" onclick="checkAnswer()">Periksa ✓</button>
+      <button class="btn-next visible" id="btnNext" onclick="nextQuestion()">Selanjutnya →</button>
+    </div>
+  </div>
+
+  <!-- ═══ RESULT SCREEN ═══ -->
+  <div id="resultScreen">
+    <div class="result-emoji" id="resultEmoji">🎉</div>
+    <h2>Selesai!</h2>
+    <p style="color:#555;margin-bottom:4px;">Berikut hasil kuismu:</p>
+    <div class="score-circle">
+      <span class="score-num" id="scoreNum">0</span>
+      <span class="score-label">dari 100</span>
+    </div>
+    <div class="score-breakdown">
+      <h3>📊 Rincian Nilai</h3>
+      <div class="breakdown-row"><span>Bagian A – Pilihan Ganda (25 soal)</span><span id="scoreA">0/25</span></div>
+      <div class="breakdown-row"><span>Bagian B – Isian (10 soal)</span><span id="scoreB">0/10</span></div>
+      <div class="breakdown-row"><span>Tipe AKMI – Otomatis (3 soal)</span><span id="scoreAKMI">0/3</span></div>
+      <div class="breakdown-row" style="color:#9ca3af;font-style:italic;"><span>Bagian C &amp; AKMI Uraian (6 soal)</span><span>Dinilai Guru</span></div>
+    </div>
+    <button class="btn-restart" onclick="restartQuiz()">Ulangi Kuis 🔄</button>
+  </div>
+
+</div>
+
+<script>
+// ──────────────────────────────────────────────
+// DATA SOAL
+// ──────────────────────────────────────────────
+const BACAAN_AKMI = `Ali adalah seorang muslim yang beriman. Ali percaya bahwa Allah Swt. itu ada. Ali percaya bahwa Allah itu Maha Mengetahui. Allah Swt. mengetahui segala perbuatan makhluk-Nya. Oleh karena itu, Ali selalu menjaga perilakunya. Ali selalu berkata jujur dan tidak pernah berbohong. Ketika berbuat salah, Ali mengakuinya dengan jujur. Allah Swt. tidak menyukai orang yang berbohong. Selain itu, Ali juga rajin beribadah. Ali telah mengamalkan perilaku beriman kepada Allah Swt.`;
+
+const questions = [
+  // ─── BAGIAN A ───
+  { id:1,  bagian:"A", tipe:"pg",
+    soal:"Hanif percaya adanya Allah Swt. Hanif percaya adanya malaikat dan kitab-kitab Allah Swt. Hanif juga percaya adanya nabi dan rasul. Hanif yakin akan terjadi hari kiamat dan percaya dengan takdir Allah Swt. Hanif telah mengamalkan ....",
+    opsi:["rukun Islam","rukun ihsan","rukun iman"], jawaban:2 },
+
+  { id:2,  bagian:"A", tipe:"pg",
+    soal:"Perhatikan pernyataan-pernyataan berikut.\n1) Hana tidak menerima takdir Allah Swt.\n2) Salim rajin beribadah kepada Allah Swt.\n3) Mizan mempelajari kisah nabi dan rasul.\n\nDi antara pernyataan-pernyataan tersebut, yang tidak mencerminkan pengamalan rukun iman ditunjukkan oleh nomor ....",
+    opsi:["1)","2)","3)"], jawaban:0 },
+
+  { id:3,  bagian:"A", tipe:"pg",
+    soal:"Ali percaya bahwa Allah Swt. itu ada. Rukun iman yang diamalkan Ali adalah ....",
+    opsi:["iman kepada Allah Swt.","iman kepada hari Akhir","iman kepada nabi dan rasul"], jawaban:0 },
+
+  { id:4,  bagian:"A", tipe:"pg",
+    soal:"Malaikat adalah makhluk yang selalu patuh kepada Allah Swt. Contoh perilaku beriman kepada malaikat adalah ....",
+    opsi:["menerima takdir dengan ikhlas","rajin beramal saleh","belajar tentang kisah para nabi"], jawaban:1 },
+
+  { id:5,  bagian:"A", tipe:"pg",
+    soal:"Perhatikan pernyataan-pernyataan berikut.\n1) Naya tidak percaya adanya kitab Taurat.\n2) Amar gemar membaca Al-Qur'an.\n3) Silmi percaya bahwa Allah Swt. menurunkan kitab Zabur.\n\nDi antara pernyataan-pernyataan tersebut, perilaku beriman kepada kitab-kitab Allah Swt. ditunjukkan oleh nomor ....",
+    opsi:["1) dan 2)","1) dan 3)","2) dan 3)"], jawaban:2 },
+
+  { id:6,  bagian:"A", tipe:"pg",
+    soal:"Ibu Nadia meninggal dunia karena sakit. Nadia menerima takdir tersebut dengan ikhlas. Perilaku Nadia mencerminkan iman kepada ....",
+    opsi:["hari Akhir","qada dan qadar","nabi dan rasul"], jawaban:1 },
+
+  { id:7,  bagian:"A", tipe:"pg",
+    soal:"Kita harus beriman kepada nabi dan rasul. Berikut yang bukan contoh perilaku beriman kepada nabi dan rasul adalah ....",
+    opsi:["Ali meneladani sifat mulia para nabi dan rasul","Lulu gemar belajar tentang kisah nabi","Fahmi memiliki hobi bermain sepak bola"], jawaban:2 },
+
+  { id:8,  bagian:"A", tipe:"pg",
+    soal:"Hana percaya akan adanya hari Akhir. Hana juga percaya bahwa seluruh amal manusia akan dihitung saat hari Akhir. Perilaku yang dapat dilakukan Hana adalah ....",
+    opsi:["melakukan banyak amal baik","meninggalkan salat lima waktu","menerima takdir dengan ikhlas"], jawaban:0 },
+
+  { id:9,  bagian:"A", tipe:"pg",
+    soal:"Asmaulhusna adalah nama-nama Allah Swt. yang baik. Berikut yang termasuk asmaulhusna adalah ....",
+    opsi:["Al-Fatihah","Ar-Rahim","Al-Ikhlas"], jawaban:1 },
+
+  { id:10, bagian:"A", tipe:"pg",
+    soal:"Allah adalah Maha Pengasih. Allah Swt. memberikan rezeki kepada siapa saja. Hal tersebut adalah bukti bahwa Allah Swt. memiliki sifat ....",
+    opsi:["Al-Hafizh","Ar-Rahman","Ar-Rahim"], jawaban:1 },
+
+  { id:11, bagian:"A", tipe:"pg",
+    soal:"Allah memiliki sifat Al-Khabir. Bukti bahwa Allah Swt. memiliki sifat Al-Khabir adalah ....",
+    opsi:["Allah Swt. mengetahui sesuatu dengan sangat rinci","Allah Swt. menyayangi orang-orang yang beriman","Allah Swt. menjaga manusia dari bahaya"], jawaban:0 },
+
+  { id:12, bagian:"A", tipe:"pg",
+    soal:"Allah adalah Maha Memelihara. Allah Swt. memelihara semua ciptaan-Nya. Hal tersebut adalah bukti bahwa Allah Swt. memiliki sifat ....",
+    opsi:["Al-Khabir","Al-Waliy","Al-Hafizh"], jawaban:2 },
+
+  { id:13, bagian:"A", tipe:"pg",
+    soal:"Perhatikan pernyataan-pernyataan berikut.\n1) Aisyah menjaga kesehatan dengan berolahraga.\n2) Fatimah memberi pertolongan kepada temannya.\n3) Rara memberi makan kucing peliharaannya.\n\nDi antara pernyataan-pernyataan tersebut, perilaku mengamalkan asmaulhusna Ar-Rahman ditunjukkan oleh nomor ....",
+    opsi:["1) dan 2)","1) dan 3)","2) dan 3)"], jawaban:2 },
+
+  { id:14, bagian:"A", tipe:"pg",
+    soal:"Allah Swt. memiliki sifat Al-'Alim. Cara mengamalkan asmaulhusna Al-'Alim adalah ....",
+    opsi:["gemar memberi sedekah","rajin menuntut ilmu","menolong teman yang kesulitan"], jawaban:1 },
+
+  { id:15, bagian:"A", tipe:"pg",
+    soal:"Khalid sangat menyayangi adiknya. Khalid selalu mengajak adiknya bermain. Perilaku Khalid mencerminkan asmaulhusna ....",
+    opsi:["Al-'Alim","Ar-Rahim","Ar-Rahman"], jawaban:1 },
+
+  { id:16, bagian:"A", tipe:"pg",
+    soal:"Allah Swt. memiliki sifat Al-Khabir. Perilaku yang tidak mencerminkan asmaulhusna Al-Khabir adalah ....",
+    opsi:["Abdul mengerjakan ujian dengan jujur","Sani mengerjakan tugas dengan teliti","Ilham berpikir sebelum melakukan sesuatu"], jawaban:0 },
+
+  { id:17, bagian:"A", tipe:"pg",
+    soal:"Ahmad membantu ayah membersihkan halaman rumah. Ahmad juga selalu membuang sampah pada tempatnya. Perilaku Ahmad mencerminkan asmaulhusna ....",
+    opsi:["Al-'Alim","Al-Khabir","Al-Hafizh"], jawaban:2 },
+
+  { id:18, bagian:"A", tipe:"pg",
+    soal:"Allah Swt. menyukai orang yang berakhlak baik. Berikut yang merupakan akhlak baik atau terpuji adalah ....",
+    opsi:["berterima kasih","berbohong","sombong"], jawaban:0 },
+
+  { id:19, bagian:"A", tipe:"pg",
+    soal:"Perhatikan pernyataan-pernyataan berikut.\n1) Ali berterima kasih kepada Jamal yang telah membantunya.\n2) Silmi berkata bohong kepada ibunya.\n3) Amar menghargai pendapat orang lain.\n\nDi antara pernyataan-pernyataan tersebut, yang mengamalkan perilaku terpuji ditunjukkan oleh nomor ....",
+    opsi:["1) dan 2)","1) dan 3)","2) dan 3)"], jawaban:1 },
+
+  { id:20, bagian:"A", tipe:"pg",
+    soal:"Jujur termasuk perilaku terpuji. Arti jujur adalah ....",
+    opsi:["merasa lebih hebat dari orang lain","berkata dengan sebenar-benarnya","mengucap rasa syukur kepada manusia"], jawaban:1 },
+
+  { id:21, bagian:"A", tipe:"pg",
+    soal:"Umar tidak pernah menyontek saat ujian. Umar telah mengamalkan perilaku ....",
+    opsi:["rendah hati","jujur","berterima kasih"], jawaban:1 },
+
+  { id:22, bagian:"A", tipe:"pg",
+    soal:"Rendah hati adalah lawan dari sombong. Contoh perilaku rendah hati adalah ....",
+    opsi:["marah ketika dinasihati orang lain","menghargai pendapat orang lain","tidak berkata bohong"], jawaban:1 },
+
+  { id:23, bagian:"A", tipe:"pg",
+    soal:"Hani mendapat juara kelas. Hani diberi hadiah oleh ayah dan ibu. Hal yang sebaiknya Hani lakukan adalah ....",
+    opsi:["berterima kasih kepada ayah dan ibu","merasa lebih hebat dari teman-temannya","meminta hadiah yang lebih banyak"], jawaban:0 },
+
+  { id:24, bagian:"A", tipe:"pg",
+    soal:"Zainab memiliki banyak teman. Zainab gemar menolong temannya. Zainab juga tidak membeda-bedakan dalam berteman. Zainab telah mengamalkan perilaku ....",
+    opsi:["jujur","rendah hati","berterima kasih"], jawaban:1 },
+
+  { id:25, bagian:"A", tipe:"pg",
+    soal:"Allah Swt. menyukai orang yang jujur. Manfaat dari bersikap jujur adalah ....",
+    opsi:["mudah menerima perbedaan","pandai merasa bersyukur","akan dipercaya oleh orang lain"], jawaban:2 },
+
+  // ─── BAGIAN B ───
+  { id:26, bagian:"B", tipe:"isian",
+    soal:"Iman kepada malaikat adalah rukun iman ke ....",
+    jawaban:"dua", hint:"Angka atau kata" },
+
+  { id:27, bagian:"B", tipe:"isian",
+    soal:"Rukun iman yang keempat adalah beriman kepada ....",
+    jawaban:"rasul", hint:"Nama rukun iman" },
+
+  { id:28, bagian:"B", tipe:"isian",
+    soal:"Allah Swt. menurunkan kitab-kitab, yaitu ...., ...., ...., dan ....",
+    jawaban:"taurat zabur injil quran", tipe_khusus:"multi_kitab",
+    hint:"Tuliskan keempat nama kitab suci" },
+
+  { id:29, bagian:"B", tipe:"isian",
+    soal:"Iman kepada qada dan qadar adalah rukun iman ke ....",
+    jawaban:"enam", hint:"Angka atau kata" },
+
+  { id:30, bagian:"B", tipe:"isian",
+    soal:"Allah Swt. memiliki sifat Ar-Rahim yang artinya ....",
+    jawaban:"maha penyayang", hint:"Arti dari Ar-Rahim" },
+
+  { id:31, bagian:"B", tipe:"isian",
+    soal:"Allah Maha Mengetahui adalah arti dari asmaulhusna ....",
+    jawaban:"al alim", hint:"Nama asmaulhusna" },
+
+  { id:32, bagian:"B", tipe:"isian",
+    soal:"Allah Swt. memiliki sifat Al-Khabir yang artinya ....",
+    jawaban:"maha teliti", hint:"Arti dari Al-Khabir" },
+
+  { id:33, bagian:"B", tipe:"isian",
+    soal:"Lawan dari perilaku bohong adalah ....",
+    jawaban:"jujur", hint:"Satu kata" },
+
+  { id:34, bagian:"B", tipe:"isian",
+    soal:"Arti rendah hati adalah ....",
+    jawaban:"tidak angkuh", hint:"Dua kata" },
+
+  { id:35, bagian:"B", tipe:"isian",
+    soal:"Ketika diberi hadiah hendaknya mengucapkan ....",
+    jawaban:"terima kasih", hint:"Ucapan terima kasih" },
+
+  // ─── BAGIAN C ───
+  { id:36, bagian:"C", tipe:"uraian",
+    soal:"Apa yang dimaksud dengan iman kepada qada dan qadar? Jelaskan." },
+
+  { id:37, bagian:"C", tipe:"uraian",
+    soal:"Tuliskan perilaku yang mengamalkan beriman kepada malaikat." },
+
+  { id:38, bagian:"C", tipe:"uraian",
+    soal:"Tuliskan arti dari asmaulhusna Al-Waliy." },
+
+  { id:39, bagian:"C", tipe:"uraian",
+    soal:"Tuliskan cara mengamalkan asmaulhusna Ar-Rahman." },
+
+  { id:40, bagian:"C", tipe:"uraian",
+    soal:"Naila sedang bermain bersama Laila. Ketika berlari, Naila tiba-tiba terjatuh. Laila segera menolong Naila yang terjatuh.\n\na. Apakah sikap Laila termasuk perilaku terpuji? Berikan alasanmu.\nb. Apa yang sebaiknya dilakukan oleh Naila setelah dibantu oleh Laila?" },
+
+  // ─── AKMI ───
+  { id:41, bagian:"AKMI", tipe:"pg", bacaan: true,
+    soal:"Ali telah beriman kepada Allah Swt. Iman kepada Allah Swt. adalah rukun iman yang ....",
+    opsi:["pertama","kedua","ketiga"], jawaban:0 },
+
+  { id:42, bagian:"AKMI", tipe:"uraian", bacaan: true,
+    soal:"Mengapa Ali selalu menjaga perilakunya? Jelaskan." },
+
+  { id:43, bagian:"AKMI", tipe:"ceklis", bacaan: true,
+    soal:"Berikan tanda centang (✓) pada pernyataan yang sesuai dengan bacaan tersebut. (Jawaban lebih dari satu)",
+    opsi:["Ali adalah seorang yang beriman.","Ali sudah mengamalkan perilaku jujur.","Ali tidak mau mengakui kesalahannya."],
+    jawaban:[0,1] },
+
+  { id:44, bagian:"AKMI", tipe:"isian", bacaan: true,
+    soal:"Allah Swt. tidak menyukai orang yang ....",
+    jawaban:"berbohong", hint:"Satu kata" },
+];
+
+// ──────────────────────────────────────────────
+// STATE
+// ──────────────────────────────────────────────
+let current = 0;
+let checked = false;
+let scoreA = 0, scoreB = 0, scoreAKMI = 0;
+const userAnswers = {};
+
+// ──────────────────────────────────────────────
+// HELPERS
+// ──────────────────────────────────────────────
+function normalise(s) {
+  return s.toLowerCase().replace(/['''-]/g,'').replace(/\s+/,' ').trim();
+}
+function checkIsian(q, val) {
+  const v = normalise(val);
+  if (q.tipe_khusus === 'multi_kitab') {
+    return ['taurat','zabur','injil','quran'].every(k => v.includes(k));
+  }
+  const ans = normalise(q.jawaban);
+  // Allow "al alim" to match "al'alim" etc.
+  return v === ans || v.replace(/[^a-z ]/g,'') === ans.replace(/[^a-z ]/g,'')
+      || (ans.length > 3 && v.includes(ans))
+      || (ans.length > 3 && ans.includes(v));
+}
+function checkCeklis(q) {
+  const checked = q.opsi.map((_,i) => document.getElementById('cb'+i)?.checked ? 1 : 0);
+  const correct = q.jawaban;
+  return correct.every(i => checked[i]) && checked.every((v,i) => v === (correct.includes(i) ? 1 : 0));
+}
+const sectionLabel = { A:"Bagian A – Pilihan Ganda", B:"Bagian B – Isian", C:"Bagian C – Uraian", AKMI:"Soal Tipe AKMI" };
+const badgeClass  = { A:"badge-A", B:"badge-B", C:"badge-C", AKMI:"badge-AKMI" };
+const optLabels   = ["a","b","c","d","e"];
+const optClasses  = ["opt-A","opt-B","opt-C","opt-D","opt-E"];
+
+// ──────────────────────────────────────────────
+// RENDER
+// ──────────────────────────────────────────────
+function renderQuestion() {
+  checked = false;
+  const q = questions[current];
+  const total = questions.length;
+  const pct = Math.round((current / total) * 100);
+  document.getElementById('progressText').textContent = `Soal ${current+1} dari ${total}`;
+  document.getElementById('progressPct').textContent  = pct + '%';
+  document.getElementById('progressFill').style.width = pct + '%';
+
+  // button states
+  document.getElementById('btnCheck').style.display = (q.tipe==='uraian') ? 'none' : 'inline-block';
+  document.getElementById('btnNext').classList.remove('visible');
+  if (q.tipe==='uraian') document.getElementById('btnNext').classList.add('visible');
+  document.getElementById('btnSkip').style.display = (q.tipe==='uraian') ? 'none' : 'inline-block';
+
+  let html = '';
+  html += `<span class="section-badge ${badgeClass[q.bagian]}">${sectionLabel[q.bagian]}</span>`;
+  html += `<div class="q-number">Soal ${q.id}</div>`;
+
+  if (q.bacaan) {
+    html += `<div class="bacaan">${BACAAN_AKMI}</div>`;
+  }
+
+  const soalText = q.soal.replace(/\n/g,'<br>');
+  html += `<div class="q-text">${soalText}</div>`;
+
+  if (q.tipe === 'pg') {
+    html += `<div class="options">`;
+    q.opsi.forEach((opt, i) => {
+      html += `<button class="opt-btn" id="opt${i}" onclick="selectOpt(${i})">
+        <span class="opt-icon ${optClasses[i]}">${optLabels[i]}</span>
+        <span>${opt}</span>
+      </button>`;
+    });
+    html += `</div>`;
+  } else if (q.tipe === 'isian') {
+    html += `<div class="isian-wrap">
+      <input class="isian-field" id="isianInput" type="text" placeholder="Tulis jawabanmu di sini..." autocomplete="off"/>
+      <div class="isian-hint" id="isianHint">${q.hint || ''}</div>
+    </div>`;
+  } else if (q.tipe === 'uraian') {
+    html += `<textarea class="essay-area" id="essayInput" placeholder="Tulis jawabanmu di sini..."></textarea>`;
+    html += `<div class="essay-note">📝 Jawaban ini akan dinilai oleh guru</div>`;
+  } else if (q.tipe === 'ceklis') {
+    html += `<div class="checkbox-opts">`;
+    q.opsi.forEach((opt, i) => {
+      html += `<label class="cb-label" id="cblabel${i}">
+        <input type="checkbox" id="cb${i}"> ${opt}
+      </label>`;
+    });
+    html += `</div>`;
+  }
+
+  html += `<div class="feedback" id="feedback"></div>`;
+  document.getElementById('questionArea').innerHTML = html;
+
+  // focus isian
+  if (q.tipe === 'isian') {
+    const inp = document.getElementById('isianInput');
+    if (inp) { inp.focus(); inp.addEventListener('keydown', e => { if(e.key==='Enter') checkAnswer(); }); }
+  }
+}
+
+let selectedOpt = null;
+function selectOpt(i) {
+  if (checked) return;
+  selectedOpt = i;
+  document.querySelectorAll('.opt-btn').forEach((b,j) => {
+    b.classList.toggle('selected', j === i);
+  });
+}
+
+// ──────────────────────────────────────────────
+// CHECK
+// ──────────────────────────────────────────────
+function checkAnswer() {
+  if (checked) return;
+  const q = questions[current];
+  const fb = document.getElementById('feedback');
+  let correct = false;
+
+  if (q.tipe === 'pg') {
+    if (selectedOpt === null) { fb.className='feedback salah'; fb.textContent='⚠️ Pilih salah satu jawaban dulu!'; return; }
+    correct = selectedOpt === q.jawaban;
+    document.querySelectorAll('.opt-btn').forEach((b, i) => {
+      b.disabled = true;
+      if (i === q.jawaban) b.classList.add('correct');
+      else if (i === selectedOpt && !correct) b.classList.add('wrong');
+    });
+    if (correct) {
+      if (q.bagian==='A') scoreA++;
+      else if (q.bagian==='AKMI') scoreAKMI++;
+    }
+  } else if (q.tipe === 'isian') {
+    const val = document.getElementById('isianInput').value;
+    if (!val.trim()) { fb.className='feedback salah'; fb.textContent='⚠️ Isi jawabanmu dulu!'; return; }
+    correct = checkIsian(q, val);
+    const inp = document.getElementById('isianInput');
+    inp.disabled = true;
+    inp.classList.add(correct ? 'correct' : 'wrong');
+    const hint = document.getElementById('isianHint');
+    if (!correct) {
+      const displayAns = q.tipe_khusus === 'multi_kitab' ? 'Taurat, Zabur, Injil, dan Al-Qur\'an' : q.jawaban;
+      hint.textContent = `Jawaban: ${displayAns}`;
+      hint.classList.add('show-answer');
+    }
+    if (correct) {
+      if (q.bagian==='B') scoreB++;
+      else if (q.bagian==='AKMI') scoreAKMI++;
+    }
+  } else if (q.tipe === 'ceklis') {
+    correct = checkCeklis(q);
+    q.opsi.forEach((_,i) => {
+      const lbl = document.getElementById('cblabel'+i);
+      const isChecked = document.getElementById('cb'+i).checked;
+      const isCorrect = q.jawaban.includes(i);
+      document.getElementById('cb'+i).disabled = true;
+      if (isCorrect) lbl.classList.add('correct');
+      else if (isChecked && !isCorrect) lbl.classList.add('wrong');
+    });
+    if (correct && q.bagian==='AKMI') scoreAKMI++;
+  }
+
+  checked = true;
+  selectedOpt = null;
+  fb.className = 'feedback ' + (correct ? 'benar' : 'salah');
+  fb.textContent = correct ? '✅ Benar! Luar biasa!' : '❌ Kurang tepat. Lihat jawaban yang benar ya!';
+  document.getElementById('btnNext').classList.add('visible');
+  document.getElementById('btnSkip').style.display = 'none';
+  document.getElementById('btnCheck').style.display = 'none';
+}
+
+function skipQuestion() {
+  selectedOpt = null;
+  nextQuestion();
+}
+
+function nextQuestion() {
+  current++;
+  if (current >= questions.length) { showResult(); return; }
+  renderQuestion();
+}
+
+// ──────────────────────────────────────────────
+// RESULT
+// ──────────────────────────────────────────────
+function showResult() {
+  document.getElementById('quizScreen').style.display = 'none';
+  const rs = document.getElementById('resultScreen');
+  rs.style.display = 'block';
+
+  const totalAuto = 25 + 10 + 3; // A + B + AKMI auto
+  const totalCorrect = scoreA + scoreB + scoreAKMI;
+  const pct = Math.round((totalCorrect / totalAuto) * 100);
+
+  document.getElementById('scoreNum').textContent = pct;
+  document.getElementById('scoreA').textContent = `${scoreA}/25`;
+  document.getElementById('scoreB').textContent = `${scoreB}/10`;
+  document.getElementById('scoreAKMI').textContent = `${scoreAKMI}/3`;
+
+  const emoji = pct >= 90 ? '🏆' : pct >= 70 ? '🎉' : pct >= 50 ? '😊' : '💪';
+  document.getElementById('resultEmoji').textContent = emoji;
+
+  if (pct >= 70) launchConfetti();
+}
+
+function launchConfetti() {
+  const colors = ['#f59e0b','#a855f7','#38bdf8','#10b981','#f43f5e','#6366f1'];
+  for (let i = 0; i < 60; i++) {
+    const el = document.createElement('div');
+    el.className = 'confetti-piece';
+    el.style.left = Math.random()*100 + 'vw';
+    el.style.background = colors[Math.floor(Math.random()*colors.length)];
+    el.style.animationDelay = (Math.random()*1.5) + 's';
+    el.style.transform = `rotate(${Math.random()*360}deg)`;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 4000);
+  }
+}
+
+function startQuiz() {
+  document.getElementById('startScreen').style.display = 'none';
+  document.getElementById('quizScreen').style.display = 'block';
+  renderQuestion();
+}
+
+function restartQuiz() {
+  current = 0; checked = false;
+  scoreA = 0; scoreB = 0; scoreAKMI = 0;
+  selectedOpt = null;
+  document.getElementById('resultScreen').style.display = 'none';
+  document.getElementById('startScreen').style.display = 'block';
+}
+</script>
+</body>
+</html>
